@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Calculator</title>
+
+<style>
+/* ---------- Global Styles ---------- */
+:root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --display: #111827;
+    --button: #334155;
+    --operator: #475569;
+    --accent: #6366f1;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #334155, #0f172a 65%);
+    color: var(--text);
+    padding: 20px;
+}
+
+/* ---------- Calculator ---------- */
+.calculator {
+    width: 100%;
+    max-width: 360px;
+    padding: 25px;
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 28px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.45);
+    animation: appear 0.5s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h2 {
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.header span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ---------- Display ---------- */
+.display {
+    background: var(--display);
+    border-radius: 18px;
+    padding: 22px 18px;
+    min-height: 125px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: right;
+    overflow: hidden;
+}
+
+.previous {
+    color: var(--muted);
+    min-height: 22px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.current {
+    font-size: clamp(30px, 8vw, 42px);
+    font-weight: 600;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Buttons ---------- */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    border: none;
+    outline: none;
+    min-height: 62px;
+    border-radius: 16px;
+    background: var(--button);
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+button:hover {
+    background: #475569;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+button.utility {
+    background: #475569;
+    color: #c7d2fe;
+}
+
+button.operator {
+    background: #4338ca;
+}
+
+button.operator:hover {
+    background: #4f46e5;
+}
+
+button.equals {
+    background: linear-gradient(135deg, #818cf8, #6366f1);
+    box-shadow: 0 5px 20px rgba(99,102,241,0.35);
+}
+
+button.equals:hover {
+    background: #818cf8;
+}
+
+button.zero {
+    grid-column: span 2;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 20px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 400px) {
+    .calculator {
+        padding: 18px;
+    }
+
+    button {
+        min-height: 56px;
+        font-size: 19px;
+    }
+
+    .buttons {
+        gap: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="calculator">
+
+    <header class="header">
+        <h2>Calculator</h2>
+        <span>SMART • CALC</span>
+    </header>
+
+    <section class="display" aria-live="polite">
+        <div class="previous" id="previous"></div>
+        <div class="current" id="current">0</div>
+    </section>
+
+    <section class="buttons" aria-label="Calculator buttons">
+
+        <button class="utility" data-action="clear">AC</button>
+        <button class="utility" data-action="delete">DEL</button>
+        <button class="utility" data-action="percent">%</button>
+        <button class="operator" data-operator="/">÷</button>
+
+        <button data-number="7">7</button>
+        <button data-number="8">8</button>
+        <button data-number="9">9</button>
+        <button class="operator" data-operator="*">×</button>
+
+        <button data-number="4">4</button>
+        <button data-number="5">5</button>
+        <button data-number="6">6</button>
+        <button class="operator" data-operator="-">−</button>
+
+        <button data-number="1">1</button>
+        <button data-number="2">2</button>
+        <button data-number="3">3</button>
+        <button class="operator" data-operator="+">+</button>
+
+        <button class="utility" data-action="sign">+/-</button>
+        <button class="zero" data-number="0">0</button>
+        <button data-number=".">.</button>
+        <button class="equals" data-action="equals">=</button>
+
+    </section>
+
+    <footer class="footer">
+        Designed for simple & smart calculations
+    </footer>
+
+</main>
+
+<script>
+/* ---------- Calculator Logic ---------- */
+
+const currentDisplay = document.getElementById("current");
+const previousDisplay = document.getElementById("previous");
+const buttons = document.querySelector(".buttons");
+
+let current = "0";
+let expression = "";
+let justCalculated = false;
+let error = false;
+
+function updateDisplay() {
+    currentDisplay.textContent = current;
+    previousDisplay.textContent = expression;
+}
+
+function clearCalculator() {
+    current = "0";
+    expression = "";
+    justCalculated = false;
+    error = false;
+    updateDisplay();
+}
+
+function inputNumber(number) {
+    if (error) clearCalculator();
+
+    if (justCalculated) {
+        current = "0";
+        expression = "";
+        justCalculated = false;
+    }
+
+    if (number === ".") {
+        if (current.includes(".")) return;
+        current += ".";
+    } else {
+        current = current === "0" ? number : current + number;
+    }
+
+    updateDisplay();
+}
+
+function inputOperator(operator) {
+    if (error) clearCalculator();
+
+    if (justCalculated) {
+        expression = current;
+        justCalculated = false;
+    }
+
+    if (/[+\-*/]$/.test(expression)) {
+        expression = expression.slice(0, -1);
+    }
+
+    expression += current + operator;
+    current = "0";
+
+    updateDisplay();
+}
+
+function deleteLast() {
+    if (error || justCalculated) {
+        clearCalculator();
+        return;
+    }
+
+    if (current.length > 1) {
+        current = current.slice(0, -1);
+    } else {
+        current = "0";
+    }
+
+    updateDisplay();
+}
+
+function toggleSign() {
+    if (error) clearCalculator();
+
+    if (current !== "0") {
+        current = current.startsWith("-")
+            ? current.slice(1)
+            : "-" + current;
+    }
+
+    updateDisplay();
+}
+
+function percentage() {
+    if (error) clearCalculator();
+
+    current = String(Number(current) / 100);
+    updateDisplay();
+}
+
+/* ---------- Safe Expression Evaluation ---------- */
+
+function tokenize(input) {
+    const tokens = input.match(
+        /(?:\d+\.?\d*|\.\d+)|[+\-*/]/g
+    );
+
+    if (!tokens || tokens.join("") !== input) {
+        throw new Error("Invalid expression");
+    }
+
+    return tokens;
+}
+
+function calculate(input) {
+    const tokens = tokenize(input);
+    let values = [];
+    let operators = [];
+
+    const precedence = {
+        "+": 1,
+        "-": 1,
+        "*": 2,
+        "/": 2
+    };
+
+    function applyOperator() {
+        const operator = operators.pop();
+        const b = values.pop();
+        const a = values.pop();
+
+        if (a === undefined || b === undefined) {
+            throw new Error("Invalid expression");
+        }
+
+        let result;
+
+        switch (operator) {
+            case "+":
+                result = a + b;
+                break;
+            case "-":
+                result = a - b;
+                break;
+            case "*":
+                result = a * b;
+                break;
+            case "/":
+                if (b === 0) throw new Error("Cannot divide by zero");
+                result = a / b;
+                break;
+        }
+
+        if (!Number.isFinite(result)) {
+            throw new Error("Invalid result");
+        }
+
+        values.push(result);
+    }
+
+    let expectingNumber = true;
+
+    for (let i = 0; i < tokens.length; i++) {
+        let token = tokens[i];
+
+        if (!isNaN(token)) {
+            if (!expectingNumber) {
+                throw new Error("Invalid expression");
+            }
+
+            values.push(Number(token));
+            expectingNumber = false;
+        } else {
+            if (expectingNumber) {
+                if (token === "-" && (i === 0 || /[+\-*/]/.test(tokens[i - 1]))) {
+                    tokens[i + 1] = "-" + tokens[i + 1];
+                    continue;
+                }
+                throw new Error("Invalid expression");
+            }
+
+            while (
+                operators.length &&
+                precedence[operators[operators.length - 1]] >= precedence[token]
+            ) {
+                applyOperator();
+            }
+
+            operators.push(token);
+            expectingNumber = true;
+        }
+    }
+
+    if (expectingNumber) throw new Error("Invalid expression");
+
+    while (operators.length) applyOperator();
+
+    if (values.length !== 1) throw new Error("Invalid expression");
+
+    return values[0];
+}
+
+function showError(message) {
+    current = message;
+    expression = "";
+    error = true;
+    justCalculated = false;
+    updateDisplay();
+}
+
+function compute() {
+    if (error) return;
+
+    const fullExpression = expression + current;
+
+    try {
+        const result = calculate(fullExpression);
+
+        previousDisplay.textContent = fullExpression + " =";
+
+        current = String(Number(result.toPrecision(12)));
+        expression = "";
+        justCalculated = true;
+
+        updateDisplay();
+    } catch (err) {
+        showError(
+            err.message === "Cannot divide by zero"
+                ? "Cannot divide by zero"
+                : "Invalid expression"
+        );
+    }
+}
+
+/* ---------- Button Events ---------- */
+
+buttons.addEventListener("click", function(event) {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.number !== undefined) {
+        inputNumber(button.dataset.number);
+    }
+
+    if (button.dataset.operator) {
+        inputOperator(button.dataset.operator);
+    }
+
+    switch (button.dataset.action) {
+        case "clear":
+            clearCalculator();
+            break;
+        case "delete":
+            deleteLast();
+            break;
+        case "sign":
+            toggleSign();
+            break;
+        case "percent":
+            percentage();
+            break;
+        case "equals":
+            compute();
+            break;
+    }
+});
+
+/* ---------- Keyboard Support ---------- */
+
+document.addEventListener("keydown", function(event) {
+    const key = event.key;
+
+    if (/^[0-9.]$/.test(key)) {
+        inputNumber(key);
+    } else if (["+", "-", "*", "/"].includes(key)) {
+        inputOperator(key);
+    } else if (key === "Enter" || key === "=") {
+        event.preventDefault();
+        compute();
+    } else if (key === "Backspace") {
+        deleteLast();
+    } else if (key === "Escape") {
+        clearCalculator();
+    } else if (key === "%") {
+        percentage();
+    }
+});
+
+updateDisplay();
+</script>
+
+</body>
+</html>
